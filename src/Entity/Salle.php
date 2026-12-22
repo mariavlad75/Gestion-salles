@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\SalleRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SalleRepository::class)]
@@ -18,6 +20,24 @@ class Salle
 
     #[ORM\Column]
     private ?int $capacite = null;
+
+    /**
+     * @var Collection<int, Equipement>
+     */
+    #[ORM\ManyToMany(targetEntity: Equipement::class)]
+    private Collection $equipements;
+
+    /**
+     * @var Collection<int, Critere>
+     */
+    #[ORM\ManyToMany(targetEntity: Critere::class)]
+    private Collection $criteresErgonomie;
+
+    public function __construct()
+    {
+        $this->equipements = new ArrayCollection();
+        $this->criteresErgonomie = new ArrayCollection();
+    }
 
 
     public function getId(): ?int
@@ -45,6 +65,54 @@ class Salle
     public function setCapacite(int $capacite): static
     {
         $this->capacite = $capacite;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Equipement>
+     */
+    public function getEquipements(): Collection
+    {
+        return $this->equipements;
+    }
+
+    public function addEquipement(Equipement $equipement): static
+    {
+        if (!$this->equipements->contains($equipement)) {
+            $this->equipements->add($equipement);
+        }
+
+        return $this;
+    }
+
+    public function removeEquipement(Equipement $equipement): static
+    {
+        $this->equipements->removeElement($equipement);
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Critere>
+     */
+    public function getCriteresErgonomie(): Collection
+    {
+        return $this->criteresErgonomie;
+    }
+
+    public function addCriteresErgonomie(Critere $criteresErgonomie): static
+    {
+        if (!$this->criteresErgonomie->contains($criteresErgonomie)) {
+            $this->criteresErgonomie->add($criteresErgonomie);
+        }
+
+        return $this;
+    }
+
+    public function removeCriteresErgonomie(Critere $criteresErgonomie): static
+    {
+        $this->criteresErgonomie->removeElement($criteresErgonomie);
 
         return $this;
     }
