@@ -16,28 +16,21 @@ class ReservationRepository extends ServiceEntityRepository
         parent::__construct($registry, Reservation::class);
     }
 
-//    /**
-//     * @return Reservation[] Returns an array of Reservation objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('r.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Reservation
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    // Répond vrai si aucune autre réservation ne chevauche ce créneau
+    public function estLibre(Reservation $r): bool
+    {
+        $q = $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')                          // on compte les conflits
+            ->where('r.salle = :salle')                      // même salle
+            ->andWhere('r.statut != :annulee')               // on ignore les annulées
+            ->andWhere('r.dateDebut < :fin AND r.dateFin > :debut') // horaires qui se croisent
+            ->setParameter('salle', $r->getSalle())
+            ->setParameter('annulee', 'annulee')
+            ->setParameter('debut', $r->getDateDebut())
+            ->setParameter('fin', $r->getDateFin());
+        if ($r->getId()) {                                   // modification : on s'ignore soi-même
+            $q->andWhere('r.id != :id')->setParameter('id', $r->getId());
+        }
+        return $q->getQuery()->getSingleScalarResult() == 0; // 0 conflit = libre
+    }
 }
