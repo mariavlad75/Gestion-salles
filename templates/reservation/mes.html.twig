@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+    <h1>Mes réservations</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Salle</th>
+                <th>Début</th>
+                <th>Fin</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for reservation in reservations %}
+            <tr>
+                <td>{{ reservation.salle.nom }}</td>
+                <td>{{ reservation.dateDebut|date('d/m/Y H:i') }}</td>
+                <td>{{ reservation.dateFin|date('d/m/Y H:i') }}</td>
+                <td>{{ reservation.statut }}</td>
+                <td>
+                    {% if reservation.statut != 'annulee' %}
+                        <a href="{{ path('resa_edit', {id: reservation.id}) }}">modifier</a>
+
+                        <form method="post" action="{{ path('resa_annuler', {id: reservation.id}) }}" onsubmit="return confirm('Annuler cette réservation ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ reservation.id) }}">
+                            <button>annuler</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">Aucune réservation</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
