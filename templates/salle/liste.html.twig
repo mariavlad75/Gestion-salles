@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}{# reprend le modèle commun #}
+{% block title %}Salles{% endblock %}{# titre de l'onglet #}
+{% block body %}{# début du contenu #}
+<p><a href="{{ path('home') }}">Accueil</a> | {# lien vers l'accueil #}
+{% if app.user %}{{ app.user.email }} | <a href="{{ path('resa_mes') }}">Mes réservations</a> | <a href="{{ path('app_logout') }}">Déconnexion</a>{# connecté : e-mail et liens #}
+{% else %}<a href="{{ path('app_login') }}">Connexion</a> | <a href="{{ path('app_register') }}">Inscription</a>{% endif %}{# sinon : connexion et inscription #}
+{% if is_granted('ROLE_ADMIN') %} | <a href="{{ path('admin') }}">Administration</a>{% endif %}</p>{# lien admin #}
+<h1>Salles</h1>{# titre #}
+<form>{# formulaire des filtres : envoie les choix dans l'adresse (méthode GET) #}
+  <input type="number" name="capacite" placeholder="Capacité minimale">{# champ nombre #}
+  <select name="equipement"><option value="">Équipement</option>{# menu déroulant, 1re option vide #}
+    {% for e in equipements %}<option value="{{ e.id }}">{{ e.nom }}</option>{% endfor %}{# une option par équipement #}
+  </select>
+  <select name="critere"><option value="">Ergonomie</option>{# menu des critères #}
+    {% for c in criteres %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}{# une option par critère #}
+  </select>
+  <button>Filtrer</button>{# bouton d'envoi #}
+</form>
+{% for s in salles %}{# on répète le bloc ci-dessous pour chaque salle #}
+  <h2>{{ s.nom }} ({{ s.capacite }} places)</h2>{# nom et capacité #}
+  <p>Créneaux occupés (le reste est libre) :</p>
+  {% for r in s.reservations|filter(r => r.statut != 'annulee' and r.dateFin > date()) %}{# réservations non annulées et pas encore finies #}
+    <p style="color: {{ r.statut == 'confirmee' ? 'green' : 'orange' }}">{# vert si confirmée, orange si en attente #}
+      {{ r.dateDebut|date('d/m H:i') }} à {{ r.dateFin|date('d/m H:i') }}</p>{# date formatée jour/mois heure:minute #}
+  {% endfor %}{# fin des créneaux #}
+  <a href="{{ path('resa_new', {id: s.id}) }}">Réserver</a>{# lien de réservation avec le numéro de la salle #}
+{% else %}<p>Aucune salle.</p>{# affiché s'il n'y a aucune salle #}
+{% endfor %}{# fin des salles #}
+{% endblock %}
