@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}{# cette page reprend le modèle commun base.html.twig #}
+{% block title %}Accueil{% endblock %}{# titre de l'onglet du navigateur #}
+{% block body %}{# début du contenu de la page #}
+<h1>Gestion des salles</h1>{# grand titre #}
+<p>Consultez les {{ nbSalles }} salles disponibles, vérifiez leurs créneaux libres et réservez en quelques clics.</p>{# {{ ... }} affiche une valeur envoyée par le contrôleur #}
+<p><a href="{{ path('salles') }}">Voir les salles</a></p>{# path('salles') fabrique l'adresse de la route "salles" #}
+{% if app.user %}{# si quelqu'un est connecté #}
+  <p>Connecté en tant que {{ app.user.email }}</p>{# affiche son e-mail #}
+  <p><a href="{{ path('resa_mes') }}">Mes réservations</a>{# lien vers ses réservations #}
+  {% if is_granted('ROLE_ADMIN') %} | <a href="{{ path('admin') }}">Administration</a>{% endif %}{# lien visible seulement par un admin #}
+  | <a href="{{ path('app_logout') }}">Déconnexion</a></p>{# lien de déconnexion #}
+{% else %}{# sinon (personne de connecté) #}
+  <p><a href="{{ path('app_login') }}">Connexion</a> | <a href="{{ path('app_register') }}">Inscription</a></p>{# liens connexion et inscription #}
+{% endif %}{# fin du si #}
+{% endblock %}{# fin du contenu #}

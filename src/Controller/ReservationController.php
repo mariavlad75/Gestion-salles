@@ -59,7 +59,7 @@ class ReservationController extends AbstractController
                 return $this->redirectToRoute('resa_mes');
             }
         }
-        return $this->render('reservation/form.html.twig', ['form' => $form]);
+        return $this->render('reservation/_form.html.twig', ['form' => $form]);
     }
 
     #[Route('/mes-reservations', name: 'resa_mes')]
