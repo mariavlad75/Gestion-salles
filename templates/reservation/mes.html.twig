@@ -1,43 +1,39 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Mes réservations{% endblock %}
-
-{% block body %}
+{% extends 'base.html.twig' %}{# reprend le modèle commun #}
+{% block title %}Mes réservations{% endblock %}{# titre de l'onglet #}
+{% block body %}{# début du contenu #}
     <h1>Mes réservations</h1>
-
-    <table>
-        <thead>
+    <table>{# un tableau #}
+        <thead>{# ligne d'en-tête #}
             <tr>
-                <th>Salle</th>
+                <th>Salle</th>{# colonnes #}
                 <th>Début</th>
                 <th>Fin</th>
                 <th>Statut</th>
                 <th>Actions</th>
             </tr>
         </thead>
-        <tbody>
-        {% for reservation in reservations %}
+        <tbody>{# corps du tableau #}
+        {% for reservation in reservations %}{# une ligne pour chaque réservation de l'utilisateur #}
             <tr>
-                <td>{{ reservation.salle.nom }}</td>
-                <td>{{ reservation.dateDebut|date('d/m/Y H:i') }}</td>
-                <td>{{ reservation.dateFin|date('d/m/Y H:i') }}</td>
-                <td>{{ reservation.statut }}</td>
+                <td>{{ reservation.salle.nom }}</td>{# nom de la salle #}
+                <td>{{ reservation.dateDebut|date('d/m/Y H:i') }}</td>{# début formaté jour/mois/année heure:minute #}
+                <td>{{ reservation.dateFin|date('d/m/Y H:i') }}</td>{# fin formatée #}
+                <td>{{ reservation.statut }}</td>{# en_attente, confirmee ou annulee #}
                 <td>
-                    {% if reservation.statut != 'annulee' %}
-                        <a href="{{ path('resa_edit', {id: reservation.id}) }}">modifier</a>
-
-                        <form method="post" action="{{ path('resa_annuler', {id: reservation.id}) }}" onsubmit="return confirm('Annuler cette réservation ?');">
-                            <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ reservation.id) }}">
-                            <button>annuler</button>
+                    {% if reservation.statut != 'annulee' %}{# si elle n'est pas annulée #}
+                        <a href="{{ path('resa_edit', {id: reservation.id}) }}">modifier</a>{# lien de modification #}
+                        <form method="post" action="{{ path('resa_annuler', {id: reservation.id}) }}" onsubmit="return confirm('Annuler cette réservation ?');">{# formulaire POST, avec fenêtre de confirmation #}
+                            <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ reservation.id) }}">{# jeton de sécurité caché #}
+                            <button>annuler</button>{# bouton d'annulation #}
                         </form>
-                    {% endif %}
+                    {% endif %}{# fin du si #}
                 </td>
             </tr>
-        {% else %}
+        {% else %}{# si la liste est vide #}
             <tr>
-                <td colspan="5">Aucune réservation</td>
+                <td colspan="5">Aucune réservation</td>{# une cellule sur 5 colonnes #}
             </tr>
-        {% endfor %}
+        {% endfor %}{# fin de la boucle #}
         </tbody>
     </table>
 {% endblock %}

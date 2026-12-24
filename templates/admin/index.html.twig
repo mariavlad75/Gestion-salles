@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}{# modèle commun #}
+{% block title %}Tableau de bord{% endblock %}
+{% block body %}
+<h1>Tableau de bord</h1>
+{% for r in reservations %}{# pour chaque réservation #}
+  <p style="color: {{ r.statut == 'confirmee' ? 'green' : (r.statut == 'en_attente' ? 'orange' : 'gray') }}">{# vert confirmée, orange en attente, gris annulée #}
+    {{ r.salle.nom }}, {{ r.dateDebut|date('d/m H:i') }}, {{ r.user.email }} : {{ r.statut }}{# salle, date, demandeur, statut #}
+    {% if r.statut == 'en_attente' and r.dateDebut <= limite %}<strong>ALERTE : à traiter</strong>{% endif %}{# alerte : en attente et début dans 5 jours ou moins #}
+  </p>
+  {% for statut in ['confirmee', 'annulee'] %}{# deux boutons : valider puis refuser #}
+    <form method="post" action="{{ path('admin_traiter', {id: r.id, statut: statut}) }}">{# envoie le nouveau statut en POST #}
+      <input type="hidden" name="_token" value="{{ csrf_token('traiter' ~ r.id) }}">{# jeton de sécurité #}
+      <button>{{ statut == 'confirmee' ? 'Valider' : 'Refuser / annuler' }}</button>{# texte du bouton #}
+    </form>
+  {% endfor %}{# fin des boutons #}
+{% else %}<p>Aucune réservation.</p>{# liste vide #}
+{% endfor %}{# fin des réservations #}
+{% endblock %}

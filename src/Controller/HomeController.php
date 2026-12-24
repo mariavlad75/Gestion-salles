@@ -1,19 +1,18 @@
-<?php
+<?php                                                         // début du code PHP
+namespace App\Controller;                                     // "dossier logique" de cette classe
 
-namespace App\Controller;
+use App\Repository\SalleRepository;                           // pour chercher les salles dans la base
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController; // classe de base des contrôleurs Symfony
+use Symfony\Component\HttpFoundation\Response;                // la réponse envoyée au navigateur
+use Symfony\Component\Routing\Attribute\Route;                // permet de définir l'adresse d'une page
 
-use App\Repository\SalleRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-
-class HomeController extends AbstractController
+class HomeController extends AbstractController               // notre contrôleur hérite des outils de base
 {
-    #[Route('/', name: 'home')]                       // la page d'accueil, adresse "/"
-    public function index(SalleRepository $salles): Response
+    #[Route('/', name: 'home')]                               // adresse "/" ; nom interne "home"
+    public function index(SalleRepository $salles): Response  // Symfony fournit $salles tout seul
     {
-        return $this->render('home/index.html.twig', [
-            'nbSalles' => $salles->count([]),         // nombre de salles dans la base
-        ]);
+        return $this->render('home/index.html.twig', [        // affiche la page Twig d'accueil
+            'nbSalles' => $salles->count([]),                 // envoie à la page le nombre de salles
+        ]);                                                   // fin des données envoyées
     }
 }

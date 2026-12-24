@@ -22,7 +22,7 @@ class Reservation
     #[ORM\Column(length: 20)]
     private ?string $statut = null;
 
-    #[ORM\ManyToOne]
+    #[ORM\ManyToOne(inversedBy: 'reservations')]   // lien avec Salle::$reservations
     #[ORM\JoinColumn(nullable: false)]
     private ?Salle $salle = null;
 

@@ -33,10 +33,14 @@ class Salle
     #[ORM\ManyToMany(targetEntity: Critere::class)]
     private Collection $criteresErgonomie;
 
+    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'salle')]
+    private Collection $reservations;   // toutes les réservations de cette salle
+
     public function __construct()
     {
         $this->equipements = new ArrayCollection();
         $this->criteresErgonomie = new ArrayCollection();
+        $this->reservations = new ArrayCollection();
     }
 
 
@@ -117,4 +121,16 @@ class Salle
         return $this;
     }
 
+    /**
+     * @return Collection<int, Reservation>
+     */
+    public function getReservations(): Collection   // lit les réservations de la salle
+    {
+        return $this->reservations;
+    }
+
+    public function __toString(): string  // texte affiché dans les listes déroulantes
+    {
+        return (string) $this->nom;
+    }
 }

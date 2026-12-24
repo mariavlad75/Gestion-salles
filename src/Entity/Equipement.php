@@ -47,4 +47,9 @@ class Equipement
 
         return $this;
     }
+
+    public function __toString(): string  // texte affiché dans les listes déroulantes
+    {
+        return (string) $this->nom;
+    }
 }

@@ -107,4 +107,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         
         return $data;
     }
+
+    public function __toString(): string  // texte affiché dans les listes déroulantes
+    {
+        return (string) $this->email;
+    }
 }
